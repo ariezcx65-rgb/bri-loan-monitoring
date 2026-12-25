@@ -566,4 +566,17 @@ function backupData(){let a=document.createElement('a');a.href=URL.createObjectU
 function restoreData(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let x=JSON.parse(r.result);if(!Array.isArray(x.rows)||!Array.isArray(x.payments))throw Error('Format backup tidak valid');state=x;persist();renderAll();alert('Backup berhasil dipulihkan.')}catch(err){alert('Gagal memulihkan: '+err.message)}};r.readAsText(f)}
 function clearLocal(){if(confirm('Hapus seluruh data aplikasi pada browser ini? Pastikan backup sudah dibuat.')){localStorage.removeItem(STORE);state=loadState();renderAll()}}
 document.getElementById('dailyDate').value=iso(new Date());renderAll();
+ 
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./service-worker.js")
+      .then(registration => {
+        console.log("Service Worker aktif:", registration.scope);
+      })
+      .catch(error => {
+        console.error("Service Worker gagal:", error);
+      });
+  });
+}
 </script></body></html>
