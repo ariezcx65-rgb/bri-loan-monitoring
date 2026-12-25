@@ -1,0 +1,567 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b2447"><title>BRI Loan Quality Monitoring</title>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<style>
+:root{--navy:#0b2447;--blue:#145da0;--bg:#f3f6fb;--ink:#172b4d;--muted:#6b7a90;--line:#e4eaf2;--green:#16865b;--red:#c53d4b;--amber:#c47a10}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 system-ui,-apple-system,Segoe UI,Arial,sans-serif}
+header{background:linear-gradient(115deg,#081d3a,#145da0);color:white;padding:16px 20px;position:sticky;top:0;z-index:5;box-shadow:0 4px 16px #0b244722}.head{max-width:1500px;margin:auto;display:flex;justify-content:space-between;align-items:center;gap:12px}.brand{display:flex;align-items:center;gap:12px}.logo{width:42px;height:42px;border:1px solid #ffffff66;border-radius:12px;display:grid;place-items:center;font-weight:900}.brand h1{font-size:17px;margin:0}.brand small{opacity:.8}.headright{font-size:12px;text-align:right}
+.wrap{max-width:1500px;margin:20px auto;padding:0 16px}.tabs{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:16px}.tab,.btn{border:1px solid var(--line);background:white;color:var(--ink);border-radius:9px;padding:9px 12px;cursor:pointer;font-weight:650}.tab.active{background:var(--navy);color:white;border-color:var(--navy)}.btn{background:var(--blue);color:white;border:0}.btn.green{background:var(--green)}.btn.secondary{background:white;color:var(--ink);border:1px solid var(--line)}.btn:disabled{opacity:.5}
+.panel{display:none}.panel.active{display:block}.toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}.toolbar h2{margin:0;font-size:20px}.muted{color:var(--muted)}.small{font-size:11px}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:12px 0}.card,.box{background:white;border:1px solid var(--line);border-radius:13px;padding:14px}.card .label{font-size:12px;color:var(--muted)}.card .value{font-size:22px;font-weight:800;margin:5px 0}.card .sub{font-size:11px;color:var(--muted)}.card.blue{border-top:3px solid var(--blue)}.card.red{border-top:3px solid var(--red)}.card.amber{border-top:3px solid var(--amber)}.card.green{border-top:3px solid var(--green)}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}.box{margin-bottom:12px}.box h3{margin:0 0 12px;font-size:15px}.barrow{display:grid;grid-template-columns:100px 1fr 105px;align-items:center;gap:8px;margin:10px 0;font-size:12px}.bar{height:9px;background:#edf1f7;border-radius:99px;overflow:hidden}.bar span{display:block;height:100%;background:var(--blue)}.barrow b{text-align:right}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.field{border:1px solid var(--line);border-radius:9px;padding:10px;background:white;color:var(--ink);min-width:140px}.search{flex:1;min-width:220px}.tablewrap{overflow:auto;background:white;border:1px solid var(--line);border-radius:11px}table{border-collapse:collapse;width:100%;min-width:850px;font-size:12px}th,td{padding:10px 11px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}th{background:#f7f9fc;color:#5c6d83;position:sticky;top:0}td.num,th.num{text-align:right}.tag{display:inline-block;padding:4px 8px;border-radius:20px;font-size:11px;font-weight:750;background:#edf2f8}.tag.Lancar{color:#14734f;background:#e5f6ee}.tag.SML1,.tag.SML2{color:#96600b;background:#fff3d9}.tag.SML3,.tag.NPL{color:#a72e3d;background:#fdebed}.empty{text-align:center;padding:25px;color:var(--muted)}.notice{background:#fff8e8;border:1px solid #f3dfb2;color:#77520e;padding:12px;border-radius:9px;margin:10px 0;font-size:12px}.success{background:#eaf7f0;border-color:#bfe7d0;color:#176443}.modal{display:none;position:fixed;inset:0;background:#081d3acc;z-index:20;align-items:center;justify-content:center;padding:15px}.modal.show{display:flex}.dialog{width:min(540px,100%);background:white;border-radius:15px;padding:19px;max-height:92vh;overflow:auto}.dialog h3{margin:0 0 5px}.formrow{margin:11px 0}.formrow label{display:block;font-size:12px;color:var(--muted);margin-bottom:5px}.formrow input,.formrow select{width:100%;padding:10px;border:1px solid var(--line);border-radius:8px;font:inherit}.actions{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}.right{text-align:right}
+@media(max-width:850px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.grid2{grid-template-columns:1fr}}@media(max-width:520px){header{padding:12px}.wrap{padding:0 10px;margin:13px auto}.cards{gap:7px}.card,.box{padding:11px}.card .value{font-size:17px}.brand h1{font-size:14px}.headright{display:none}.tab{font-size:11px;padding:8px}.toolbar h2{font-size:17px}}
+
+/* Modern clean interface */
+:root{
+ --navy:#102a43;--blue:#1769aa;--bg:#f5f7fb;--ink:#172b4d;--muted:#718096;
+ --line:#e7edf4;--green:#15966a;--red:#d9485f;--amber:#d28a18;
+}
+body{background:#f5f7fb;color:#172b4d;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Arial,sans-serif;line-height:1.5}
+header{background:linear-gradient(120deg,#102a43 0%,#174f7a 100%);padding:17px 22px;box-shadow:0 5px 24px #102a431c}
+.head{max-width:1560px}.brand{gap:13px}.logo{width:44px;height:44px;border:1px solid #ffffff55;border-radius:14px;background:#ffffff12;letter-spacing:.5px}
+.brand h1{font-size:16px;font-weight:800;letter-spacing:.7px}.brand small{font-size:11px;color:#d8e6f2}
+.headright{font-size:12px;color:#e6f0f8}
+.wrap{max-width:1560px;margin:22px auto;padding:0 20px}
+.tabs{gap:8px;flex-wrap:nowrap;overflow-x:auto;padding:3px 2px 12px;margin:0 0 18px;scrollbar-width:thin}
+.tab{flex:0 0 auto;border:1px solid transparent;background:#fff;color:#52657a;border-radius:10px;padding:10px 14px;font-size:12px;font-weight:700;box-shadow:0 2px 8px #102a4308;transition:.18s}
+.tab:hover{border-color:#cbd9e7;color:#145da0;transform:translateY(-1px)}
+.tab.active{background:#1769aa;color:white;border-color:#1769aa;box-shadow:0 5px 12px #1769aa2b}
+.toolbar{margin-bottom:16px}.toolbar h2{font-size:22px;letter-spacing:-.45px;font-weight:800;color:#102a43}
+.muted{color:#718096}.small{font-size:11px}
+.cards{gap:14px;margin:16px 0 18px}
+.card,.box{background:#fff;border:1px solid #e8edf3;border-radius:16px;padding:17px;box-shadow:0 3px 14px #102a4307}
+.card{position:relative;overflow:hidden;min-height:108px}
+.card:after{content:"";position:absolute;width:68px;height:68px;border-radius:50%;right:-23px;top:-25px;background:#1769aa0b}
+.card .label{font-size:11px;font-weight:700;letter-spacing:.25px;color:#718096}
+.card .value{font-size:25px;line-height:1.2;font-weight:850;letter-spacing:-.7px;color:#102a43;margin:9px 0 5px}
+.card .sub{font-size:11px;color:#8a98a9}
+.card.blue{border-top:0;border-left:4px solid #2684c7}.card.red{border-top:0;border-left:4px solid #d9485f}.card.amber{border-top:0;border-left:4px solid #d28a18}.card.green{border-top:0;border-left:4px solid #15966a}
+.grid2{gap:15px}.box{margin-bottom:15px}.box h3{font-size:14px;font-weight:800;color:#263f59;margin:0 0 14px}
+.barrow{grid-template-columns:112px 1fr 112px;gap:10px;margin:13px 0;color:#52657a}
+.bar{height:10px;background:#edf2f7;border-radius:20px}.bar span{border-radius:20px;background:linear-gradient(90deg,#1769aa,#43a0d7)}
+.btn{background:#1769aa;border-radius:10px;padding:10px 15px;font-size:12px;font-weight:750;box-shadow:0 3px 9px #1769aa20;transition:.18s}
+.btn:hover{filter:brightness(1.06);transform:translateY(-1px)}.btn.green{background:#15966a}.btn.secondary{background:#fff;color:#36516b;border:1px solid #dce5ee;box-shadow:none}
+.filters{gap:9px;margin:14px 0}.field{border:1px solid #dce5ee;border-radius:10px;padding:10px 12px;background:#fff;min-height:40px;font:inherit;font-size:12px}
+.field:focus,.formrow input:focus,.formrow select:focus{outline:3px solid #1769aa18;border-color:#6ca7d2}
+.tablewrap{border:1px solid #e7edf4;border-radius:14px;box-shadow:0 3px 12px #102a4306}
+table{font-size:12px}th{background:#f7f9fc;color:#65778c;font-size:10px;text-transform:uppercase;letter-spacing:.45px;font-weight:800;padding:12px}
+td{padding:11px 12px;color:#354b63}tbody tr:hover{background:#f8fbfe}
+.tag{padding:5px 9px;border-radius:7px;font-size:10px;letter-spacing:.15px}
+.notice{border-radius:12px;padding:13px 15px;background:#fff8e9;border-color:#f4e2bd}
+.success{background:#eaf8f1;border-color:#c8ead8}
+.empty{padding:32px 20px;color:#8291a3}
+.modal{backdrop-filter:blur(5px);background:#102a4380}.dialog{border-radius:18px;padding:22px;box-shadow:0 20px 70px #102a4330}
+.dialog h3{font-size:18px;color:#102a43}.formrow label{font-weight:700;color:#63778d}
+.formrow input,.formrow select{border:1px solid #dce5ee;border-radius:10px;padding:11px}
+.actions{gap:9px}
+@media(max-width:850px){
+ .wrap{padding:0 14px;margin:16px auto}.cards{gap:10px}.card,.box{padding:14px}
+}
+@media(max-width:520px){
+ header{padding:12px 14px}.wrap{padding:0 10px;margin:12px auto}
+ .brand h1{font-size:13px}.brand small{font-size:10px}
+ .tabs{margin-bottom:14px;gap:6px}.tab{font-size:11px;padding:9px 11px}
+ .toolbar h2{font-size:18px}.cards{gap:8px}.card{min-height:96px;padding:12px}
+ .card .value{font-size:20px}.card .label{font-size:10px}
+ .box{padding:13px;border-radius:13px}.barrow{grid-template-columns:82px 1fr 88px;font-size:11px}
+ .btn{padding:9px 12px}
+}
+
+
+/* BRI Blue modern dashboard refresh */
+:root{
+  --navy:#063b70;--blue:#0066b3;--bg:#f4f8fc;--ink:#142d4e;
+  --muted:#71839a;--line:#e3edf6;--green:#15966a;--red:#d9485f;--amber:#d18a13;
+}
+html{scroll-behavior:smooth}
+body{background:#f4f7fb;color:#142d4e}
+header{
+  background:linear-gradient(115deg,#004b8d 0%,#006fbd 58%,#168bd0 100%);
+  padding:17px 22px;box-shadow:0 6px 22px #004b8d25
+}
+.logo{background:#fff;color:#0066b3;border:0;border-radius:13px;font-size:13px;box-shadow:0 4px 12px #002d5c30}
+.brand h1{font-size:15px;letter-spacing:.35px}
+.brand small{color:#e5f3ff}
+.wrap{max-width:1480px;margin:20px auto;padding:0 20px}
+.tabs{
+  gap:7px;flex-wrap:nowrap;overflow-x:auto;padding:5px 3px 13px;margin:0 0 18px;
+  scrollbar-width:thin;scrollbar-color:#b9d5eb transparent
+}
+.tab{
+  flex:0 0 auto;border:1px solid #e2ebf4;background:#fff;color:#4e6680;
+  border-radius:12px;padding:10px 14px;font-size:12px;font-weight:750;
+  box-shadow:0 2px 9px #0c477408;transition:.18s
+}
+.tab.active{background:#0066b3;color:#fff;border-color:#0066b3;box-shadow:0 5px 14px #0066b32b}
+.toolbar h2{color:#063b70;font-size:22px;font-weight:850;letter-spacing:-.45px}
+.toolbar h2:before{content:"▦";display:inline-grid;place-items:center;width:34px;height:34px;
+  margin-right:10px;border-radius:11px;background:#e7f2fc;color:#0066b3;font-size:17px;vertical-align:middle}
+.toolbar{margin-bottom:15px}
+.cards{gap:13px;margin:14px 0 18px}
+.card,.box{
+  background:#fff;border:1px solid #e5edf5;border-radius:18px;padding:17px;
+  box-shadow:0 4px 16px #16466d08
+}
+.card{min-height:116px;position:relative;overflow:hidden}
+.card:after{content:"";position:absolute;width:82px;height:82px;right:-30px;top:-32px;border-radius:50%;background:#0066b30a}
+.card .label{font-size:11px;font-weight:800;letter-spacing:.25px;color:#647a92}
+.card .value{font-size:25px;line-height:1.2;font-weight:850;color:#073b70;letter-spacing:-.6px;margin:10px 0 5px}
+.card .sub{font-size:11px;color:#8191a4}
+.card.blue{border:1px solid #d6e9f9;background:linear-gradient(145deg,#fff,#f2f8fe)}
+.card.green{border:1px solid #cdeee0;background:linear-gradient(145deg,#fff,#f1fbf6)}
+.card.amber{border:1px solid #f3e4bf;background:linear-gradient(145deg,#fff,#fffbf0)}
+.card.red{border:1px solid #f3d8dd;background:linear-gradient(145deg,#fff,#fff5f6)}
+.box{margin-bottom:15px}
+.box h3{color:#173f67;font-size:14px;font-weight:850;margin:0 0 13px}
+.grid2{gap:14px}
+.bar{height:10px;background:#edf3f8;border-radius:30px}
+.bar span{background:linear-gradient(90deg,#0066b3,#45a4dc);border-radius:30px}
+.btn{background:#0066b3;border-radius:11px;padding:10px 15px;font-weight:800;box-shadow:0 4px 10px #0066b320}
+.btn.green{background:#15966a}
+.btn.secondary{background:#fff;color:#07528e;border:1px solid #cfe0ef;box-shadow:none}
+.field{border:1px solid #dce8f2;border-radius:11px;min-height:42px;padding:10px 12px}
+.tablewrap{border:1px solid #e4edf5;border-radius:14px;box-shadow:0 3px 12px #16466d06}
+th{background:#f1f6fb;color:#56718b;font-size:10px;letter-spacing:.45px}
+td{color:#304c68}
+tbody tr:hover{background:#f4f9fd}
+.notice{border-radius:13px}
+.dialog{border-radius:20px}
+@media(max-width:850px){
+  .wrap{padding:0 14px;margin:15px auto}
+  .cards{gap:10px}
+}
+@media(max-width:600px){
+  header{padding:13px 14px}
+  .wrap{padding:0 11px;margin:13px auto}
+  .brand h1{font-size:13px}
+  .brand small{font-size:10px}
+  .logo{width:40px;height:40px}
+  .tabs{margin:0 -1px 14px;padding:3px 1px 11px;gap:6px}
+  .tab{padding:9px 11px;font-size:11px;border-radius:10px}
+  .toolbar h2{font-size:18px}
+  .toolbar h2:before{width:30px;height:30px;margin-right:8px}
+  .toolbar{align-items:flex-start}
+  .cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:11px 0 14px}
+  .card,.box{padding:12px;border-radius:15px}
+  .card{min-height:105px}
+  .card .label{font-size:10px;line-height:1.35}
+  .card .value{font-size:18px;letter-spacing:-.3px;margin:8px 0 4px;overflow-wrap:anywhere}
+  .card .sub{font-size:10px;line-height:1.35}
+  .box h3{font-size:13px}
+  .grid2{grid-template-columns:1fr;gap:9px}
+  .barrow{grid-template-columns:88px 1fr 86px;gap:6px;font-size:10px}
+  .btn{font-size:11px;padding:9px 11px}
+  .filters{gap:7px}
+  .field{min-width:0;font-size:11px}
+  .search{min-width:100%;flex-basis:100%}
+}
+@media(max-width:370px){
+  .cards{grid-template-columns:1fr}
+  .card{min-height:90px}
+}
+
+@media(max-width:600px){#realizationCards{grid-template-columns:repeat(2,minmax(0,1fr))}}\n
+/* Bottom navigation for quick access on desktop and mobile */
+.wrap{padding-bottom:105px}
+.tabs{
+ position:fixed;left:0;right:0;bottom:0;z-index:15;
+ display:flex;flex-wrap:nowrap;gap:7px;overflow-x:auto;
+ padding:10px max(12px,calc((100vw - 1500px)/2)) calc(10px + env(safe-area-inset-bottom));
+ margin:0;background:rgba(255,255,255,.97);border-top:1px solid #dfe7f0;
+ box-shadow:0 -5px 22px #102a4314;backdrop-filter:blur(12px);
+ scrollbar-width:thin;
+}
+.tabs .tab{flex:0 0 auto;min-width:max-content;padding:10px 13px;border-radius:11px;font-size:12px}
+.tabs .tab.active{background:#1769aa;color:#fff}
+@media(max-width:600px){
+ .wrap{padding-bottom:112px}
+ .tabs{gap:6px;padding:8px 9px calc(8px + env(safe-area-inset-bottom))}
+ .tabs .tab{padding:10px 12px;font-size:11px}
+}
+
+</style></head>
+<body>
+<header><div class="head"><div class="brand"><div class="logo">BRI</div><div><h1>LOAN QUALITY MONITORING</h1><small>Monitoring kualitas pinjaman & penyelesaian tunggakan</small></div></div><div class="headright" id="status">Belum ada data dimuat</div></div></header>
+<main class="wrap">
+
+<section class="panel active" id="dashboard">
+<div class="toolbar"><div><h2>Dashboard Kualitas Pinjaman</h2><div class="muted small" id="periodLabel">Upload file LW321 untuk memulai.</div></div><button class="btn secondary" onclick="showTab('import')">＋ Upload Excel</button></div>
+<div class="cards" id="kpis"></div><div class="box"><div class="toolbar"><div><h3>Perbandingan Posisi dengan Akhir Bulan Sebelumnya</h3><div class="muted small" id="comparisonPeriod">Menunggu data tren bulanan.</div></div></div><div class="cards" id="monthlyComparison"></div></div><div class="grid2"><div class="box"><h3>Jumlah Debitur per Posisi Kolektibilitas</h3><div id="statusBars"></div></div><div class="box"><h3>Outstanding per Posisi Kolektibilitas</h3><div id="osBars"></div></div></div>
+<div class="box"><h3>Perhatian Kepala Unit</h3><div id="alerts" class="muted">Belum ada data.</div></div>
+<div class="box" id="accountMonitoring"><div class="toolbar"><div><h3>Monitoring Rekening & Update Pembayaran</h3><div class="muted small">Pembayaran menggeser kualitas satu tingkat per angsuran. OS berpindah antar-kolom kualitas, bukan dikurangi dari total OS.</div></div><button class="btn secondary" onclick="exportXlsx('Rekening_Monitoring',filteredRows().map(exportLoan))">Ekspor Excel</button></div>
+<div class="filters"><input id="q" class="field search" placeholder="Cari nama, rekening, CIF, petugas..." oninput="renderAccounts()"><select id="fstatus" class="field" onchange="renderAccounts()"><option value="">Semua kualitas</option><option>Lancar</option><option>SML 1</option><option>SML 2</option><option>SML 3</option><option>NPL</option><option>Macet</option><option>Perlu cek</option></select><select id="fofficer" class="field" onchange="renderAccounts()"><option value="">Semua petugas</option></select></div>
+<div class="tablewrap"><table><thead><tr><th>Nama Debitur</th><th>Nomor Rekening</th><th>Petugas</th><th>Kualitas</th><th class="num">OS</th><th class="num">Tunggakan</th><th class="num">Angsuran dibayar manual</th><th>Aksi</th></tr></thead><tbody id="accountRows"></tbody></table></div></div>
+</section>
+
+<section class="panel" id="realization">
+<div class="toolbar"><div><h2>Realisasi Bulan Berjalan per Mantri</h2><div class="muted small">Periode tanggal 1 sampai akhir bulan, berdasarkan TGL_REALISASI dan PN PENGELOLA SINGLEPN.</div></div><button class="btn green" onclick="exportRealization()">Ekspor Excel</button></div>
+<div class="filters"><label class="small">Bulan realisasi <input type="month" id="realMonth" class="field" onchange="renderRealization()"></label></div>
+<div class="cards" id="realizationCards"></div>
+<div class="box"><h3>Realisasi dan kualitas pinjaman per Mantri</h3><p class="small" id="realizationCompareNote">Delta posisi DPK/NPL per Mantri dibandingkan dengan snapshot akhir bulan sebelumnya.</p><div class="tablewrap"><table><thead><tr><th>Nama Mantri / PN Pengelola</th><th class="num">Debitur realisasi</th><th class="num">Total realisasi</th><th class="num">Debitur DPK / SML</th><th class="num">OS DPK / SML</th><th class="num">Debitur NPL</th><th class="num">OS NPL</th></tr></thead><tbody id="realizationRows"></tbody></table></div></div>
+<div class="notice">Nominal realisasi dihitung dari penjumlahan kolom PLAFON berdasarkan TGL_REALISASI pada bulan terpilih. Debitur dan OS DPK/NPL per Mantri dihitung dari seluruh rekening pada posisi LW321 terakhir yang diunggah, dikelompokkan berdasarkan PN PENGELOLA SINGLEPN.</div>
+</section>
+<section class="panel" id="monthly">
+<div class="toolbar"><div><h2>Dashboard Perkembangan Bulanan</h2><div class="muted small">Hanya periode LW321 yang tanggal periodenya merupakan akhir bulan yang disimpan dan ditampilkan.</div></div><button class="btn green" onclick="exportMonthly()">Ekspor Rekap Bulanan</button></div>
+<div class="cards" id="monthlyLatestCards"></div>
+<div class="box"><h3>Perkembangan Debitur dan Outstanding per Bulan</h3><div id="monthlyChart" class="tablewrap"></div></div>
+<div class="tablewrap"><table><thead><tr><th>Periode akhir bulan</th><th class="num">Jumlah debitur</th><th class="num">Total OS kolektibilitas</th><th class="num">Debitur Lancar</th><th class="num">OS Lancar</th><th class="num">Debitur DPK</th><th class="num">OS DPK</th><th class="num">Debitur Kurang Lancar</th><th class="num">OS Kurang Lancar</th><th class="num">Debitur Diragukan</th><th class="num">OS Diragukan</th><th class="num">Debitur Macet</th><th class="num">OS Macet</th><th class="num">Debitur SML (DPK)</th><th class="num">OS SML (DPK)</th><th class="num">Debitur NPL</th><th class="num">OS NPL</th></tr></thead><tbody id="monthlyRows"></tbody></table></div>
+<div class="muted small" id="monthlyNote"></div>
+</section>
+
+<section class="panel" id="small"><div class="toolbar"><div><h2>Monitoring Tunggakan Kecil di bawah Rp100.000</h2><div class="muted small">Total tunggakan kecil = Tunggakan Pokok + Tunggakan Bunga (tanpa pinalti).</div></div><button class="btn green" onclick="exportSmall()">Simpan hasil ke Excel</button></div><div class="cards" id="smallCards"></div><div class="tablewrap"><table><thead><tr><th>Nama Debitur</th><th>Rekening</th><th>Unit</th><th>Petugas</th><th>Kualitas</th><th class="num">Pokok</th><th class="num">Bunga</th><th class="num">Total</th></tr></thead><tbody id="smallRows"></tbody></table></div></section>
+<section class="panel" id="mismatch"><div class="toolbar"><div><h2>Kolek Tidak Sesuai (KTS)</h2><div class="muted small">KTS dibandingkan langsung dari kolom nominal KOLEKTIBILITAS LANCAR, DPK, KURANG LANCAR, DIRAGUKAN, dan MACET pada LW321 (tidak menggunakan NEXT_PMT_DATE).</div></div><button class="btn green" onclick="exportMismatch()">Simpan hasil ke Excel</button></div><div class="cards" id="mismatchCards"></div><div class="tablewrap"><table><thead><tr><th>Nama Debitur</th><th>Rekening</th><th>Unit</th><th>Petugas</th><th>Kualitas</th><th>Jenis Ketidaksesuaian</th><th class="num">Pokok</th><th class="num">Bunga</th><th class="num">OS</th></tr></thead><tbody id="mismatchRows"></tbody></table></div></section>
+<section class="panel" id="payments"><div class="toolbar"><div><h2>Riwayat Pembayaran Manual</h2><div class="muted small">Catatan manual perlu diverifikasi dengan bukti transaksi resmi.</div></div><button class="btn secondary" onclick="exportPayments()">Ekspor Excel</button></div><div class="tablewrap"><table><thead><tr><th>Tanggal</th><th>Debitur</th><th>Rekening</th><th class="num">OS</th><th class="num">Nominal bayar</th><th>Angsuran bergeser</th><th>Kualitas sebelum</th><th>Kualitas sesudah</th><th>Petugas input</th><th>Catatan</th></tr></thead><tbody id="paymentRows"></tbody></table></div></section>
+<section class="panel" id="daily"><div class="toolbar"><div><h2>Laporan Harian Pembayaran & Perubahan Kualitas</h2><div class="muted small">Semua pembayaran tercatat ditampilkan. Debitur yang hasil perhitungannya menjadi Lancar ditandai sebagai kembali lancar.</div></div><button class="btn green" onclick="exportDaily()">Simpan laporan harian ke Excel</button></div><div class="filters"><label class="small">Tanggal laporan <input type="date" id="dailyDate" class="field" onchange="renderDaily()"></label></div><div class="cards" id="dailyCards"></div><div class="box"><h3>Ringkasan perpindahan kualitas</h3><div id="dailyMovement"></div></div><div class="tablewrap"><table><thead><tr><th>Tanggal</th><th>Debitur</th><th>Rekening</th><th>Unit</th><th>Petugas</th><th>Kualitas sebelum</th><th>Kualitas sesudah</th><th class="num">OS</th><th class="num">Nominal bayar</th></tr></thead><tbody id="dailyRows"></tbody></table></div></section>
+
+<section class="panel" id="forecast">
+<div class="toolbar"><div><h2>Prediksi Debitur Berpotensi Menjadi NPL Bulan Berikutnya</h2><div class="muted small">Daftar utama diambil dari debitur yang pada LW321 terakhir berada di SML 3 / Kolektibilitas Diragukan. Ini daftar prioritas tindak lanjut, bukan kepastian bahwa debitur akan menjadi NPL.</div></div><button class="btn green" onclick="exportForecast()">Simpan daftar prediksi ke Excel</button></div>
+<div class="notice">Dasar identifikasi: nilai OS pada kolom KOLEKTIBILITAS DIRAGUKAN (SML 3) di LW321. Debitur SML 3 berisiko memburuk menjadi Macet/NPL jika tidak ada perbaikan sebelum periode berikutnya. Penentuan resmi tetap mengikuti hasil LW321 periode selanjutnya.</div>
+<div class="cards" id="forecastCards"></div>
+<div class="filters"><input id="fq" class="field search" placeholder="Cari nama, rekening, petugas, unit..." oninput="renderForecast()"><select id="fbiz" class="field" onchange="renderForecast()"><option value="">Semua status usaha</option><option>Masih berjalan</option><option>Tidak berjalan</option><option>Belum dikonfirmasi</option></select><select id="ffollow" class="field" onchange="renderForecast()"><option value="">Semua tindak lanjut</option><option value="filled">Sudah ada keterangan</option><option value="blank">Belum ada keterangan</option></select></div>
+<div class="tablewrap"><table><thead><tr><th>Nama Debitur</th><th>Rekening</th><th>Unit</th><th>Petugas</th><th class="num">OS</th><th class="num">OS SML 3</th><th>Usaha</th><th>Keterangan tindak lanjut</th></tr></thead><tbody id="forecastRows"></tbody></table></div>
+</section>
+<section class="panel" id="reports"><div class="toolbar"><div><h2>Laporan & Ranking</h2><div class="muted small">Rekap perbaikan kualitas dari pencatatan pembayaran.</div></div><button class="btn secondary" onclick="exportImprovement()">Ekspor rekap Excel</button></div><div class="cards" id="reportCards"></div><div class="box"><h3>Perpindahan kualitas</h3><div id="migration"></div></div></section>
+<section class="panel" id="import"><div class="toolbar"><div><h2>Upload Data LW321</h2><div class="muted small">Sistem menghitung kualitas dari NEXT_PMT_DATE dibandingkan tanggal hari ini.</div></div></div><div class="box"><h3>1. Pilih file Excel terbaru</h3><input type="file" id="file" class="field" accept=".xlsx,.xls" style="max-width:100%"><div class="notice">Sebelum upload berikutnya, data lama disimpan sebagai snapshot pembanding. Histori pembayaran tetap tersimpan. Saat snapshot baru diunggah, data NEXT_PMT_DATE terbaru dari LW321 menjadi dasar perhitungan ulang kualitas. Histori pembayaran tetap tersimpan.</div><button class="btn" onclick="importExcel()">Baca & simpan data LW321</button><div id="importResult" class="small" style="margin-top:12px"></div></div><div class="box"><h3>2. Aturan klasifikasi</h3><p class="small muted">Kualitas dihitung dari NEXT_PMT_DATE: hari ini sebelum atau sama dengan NEXT_PMT_DATE = Lancar; setelah tanggal tersebut = SML 1; mulai NEXT_PMT_DATE + 2 bulan = SML 2; +3 bulan = SML 3; +4 bulan = NPL; lebih dari +6 bulan = Macet. Data tanpa NEXT_PMT_DATE ditandai Perlu cek.</p><p class="small muted">Prediksi NPL periode berikutnya menampilkan debitur yang saat ini berada pada SML 3 berdasarkan NEXT_PMT_DATE. Tunggakan total = pokok + bunga + pinalti. Tunggakan kecil = pokok + bunga di bawah Rp100.000.</p></div></section>
+<section class="panel" id="settings"><div class="toolbar"><div><h2>Pengaturan & Keamanan</h2><div class="muted small">Mode prototipe menyimpan data di browser/perangkat ini.</div></div></div><div class="notice">PENTING: versi file tunggal ini belum menjadi sistem multi-user online. Untuk penggunaan bersama diperlukan backend/database yang disetujui organisasi, autentikasi, pembatasan hak akses, audit, dan backup. Jangan masukkan data nasabah riil ke hosting publik atau perangkat yang tidak disetujui BRI.</div><div class="box"><h3>Backup dan pemulihan</h3><button class="btn secondary" onclick="backupData()">Unduh backup JSON</button> <label class="btn secondary">Pulihkan backup<input type="file" accept=".json" onchange="restoreData(event)" hidden></label><button class="btn secondary" onclick="clearLocal()">Hapus data lokal</button></div></section>
+<div class="tabs">
+<button class="tab active" data-tab="dashboard">Dashboard</button><button class="tab" data-tab="monthly">Tren Bulanan</button><button class="tab" data-tab="realization">Realisasi Mantri</button><button class="tab" data-tab="small">Tunggakan Kecil</button><button class="tab" data-tab="mismatch">Kolek Tidak Sesuai</button><button class="tab" data-tab="payments">Pembayaran</button><button class="tab" data-tab="daily">Laporan Harian</button><button class="tab" data-tab="forecast">Prediksi NPL</button><button class="tab" data-tab="reports">Laporan & Ranking</button><button class="tab" data-tab="import">Upload LW321</button><button class="tab" data-tab="settings">Pengaturan</button>
+</div>
+</main>
+<div class="modal" id="payModal"><div class="dialog"><h3>Catat Pembayaran Nasabah</h3><div class="muted small">Isi nominal, jumlah angsuran, dan tanggal pembayaran.</div><div id="payCustomer" class="muted small"></div><div class="formrow"><label>Nominal pembayaran terkonfirmasi (Rp)</label><input id="payAmount" type="number" min="1" step="1" placeholder="Masukkan nominal"></div><div class="formrow"><label>Jumlah angsuran yang dibayar</label><select id="paySteps"><option value="1">1 angsuran (turun 1 tingkat)</option><option value="2">2 angsuran (turun 2 tingkat)</option><option value="3">3 angsuran (turun 3 tingkat)</option><option value="4">4 angsuran atau lebih</option></select></div><div class="formrow"><label>Tanggal pembayaran</label><input id="payDate" type="date"></div><div class="actions"><button class="btn secondary" onclick="closePay()">Batal</button><button class="btn green" onclick="savePayment()">Simpan pembayaran</button></div></div></div>
+<script>
+const STORE='bri_lqm_v2';let state=loadState(),currentAcc=null;
+function loadState(){try{return JSON.parse(localStorage.getItem(STORE))||{rows:[],payments:[],events:[],snapshots:[],monthEndSnapshots:[],settings:{},followups:{}}}catch(e){return {rows:[],payments:[],events:[],snapshots:[],monthEndSnapshots:[],settings:{},followups:{}}}}
+function persist(){if(!state.followups)state.followups={};localStorage.setItem(STORE,JSON.stringify(state))}
+function num(v){if(typeof v==='number')return v;if(v==null||v==='')return 0;let s=String(v).trim().replace(/[^\d,.-]/g,'');if(s.includes(',')&&s.includes('.'))s=s.replace(/\./g,'').replace(',','.');else if(s.includes(','))s=s.replace(',','.');return Number(s)||0}
+function dateVal(v){if(v instanceof Date)return new Date(v.getFullYear(),v.getMonth(),v.getDate());if(typeof v==='number'&&window.XLSX){let d=XLSX.SSF.parse_date_code(v);return d?new Date(d.y,d.m-1,d.d):null}if(!v)return null;let s=String(v).trim(),isoMatch=s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);if(isoMatch)return new Date(+isoMatch[1],+isoMatch[2]-1,+isoMatch[3]);let m=s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})/);if(m)return new Date(+m[3],+m[2]-1,+m[1]);let d=new Date(s);return isNaN(d)?null:new Date(d.getFullYear(),d.getMonth(),d.getDate())}
+function iso(d){return d?new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10):''}
+function parsePeriodDate(v){
+  if(v==null||v==='')return null;
+  const raw=String(v).trim();
+  let m=raw.match(/^(\\d{4})(\\d{2})$/);
+  if(m)return new Date(+m[1],+m[2],0);
+  m=raw.match(/^(\\d{4})[-/](\\d{1,2})$/);
+  if(m)return new Date(+m[1],+m[2],0);
+  m=raw.match(/^(\\d{4})[-/](\\d{1,2})[-/](\\d{1,2})$/);
+  if(m)return new Date(+m[1],+m[2]-1,+m[3]);
+  const d=dateVal(v);
+  return d&&!isNaN(d)?new Date(d.getFullYear(),d.getMonth(),d.getDate()):null;
+}
+function isMonthEnd(d){return !!d&&d.getDate()===new Date(d.getFullYear(),d.getMonth()+1,0).getDate()}
+function monthKey(d){return d?d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'):''}
+
+function fmt(n){return new Intl.NumberFormat('id-ID',{style:'currency',currency:'IDR',maximumFractionDigits:0}).format(n||0)}
+function short(n){return new Intl.NumberFormat('id-ID',{notation:'compact',maximumFractionDigits:1}).format(n||0)}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function monthAdd(d,n){let x=new Date(d),day=x.getDate();x.setDate(1);x.setMonth(x.getMonth()+n);x.setDate(Math.min(day,new Date(x.getFullYear(),x.getMonth()+1,0).getDate()));return x}
+function monthsLate(asof,due){if(!asof||!due||asof<due)return 0;let a=new Date(asof.getFullYear(),asof.getMonth(),1),b=new Date(due.getFullYear(),due.getMonth(),1);return Math.max(1,(a.getFullYear()-b.getFullYear())*12+a.getMonth()-b.getMonth()+(asof.getDate()>=due.getDate()?1:0))}
+const LEVELS=['Lancar','SML 1','SML 2','SML 3','NPL','Macet','Perlu cek'];
+function baseLevel(r,asOfDate=null){
+  // Klasifikasi menggunakan NEXT_PMT_DATE; asOfDate dipakai untuk menghitung snapshot historis.
+  const due=dateVal(r.NEXT_PMT_DATE);
+  if(!due)return 'Perlu cek';
+  const today=asOfDate?new Date(asOfDate):new Date();today.setHours(0,0,0,0);
+  due.setHours(0,0,0,0);
+  if(today<=due)return 'Lancar';
+  if(today>monthAdd(due,6))return 'Macet';
+  if(today>=monthAdd(due,4))return 'NPL';
+  if(today>=monthAdd(due,3))return 'SML 3';
+  if(today>=monthAdd(due,2))return 'SML 2';
+  return 'SML 1';
+}
+function level(r){return baseLevel(r)}
+function arrears(r){return num(r.TUNGGAKAN_POKOK)+num(r.TUNGGAKAN_BUNGA)+num(r.TUNGGAKAN_PINALTI)}
+function normalize(r){let x={};Object.keys(r).forEach(k=>x[String(k||'').trim().toUpperCase()]=r[k]);return {PERIODE:x.PERIODE,TGL_REALISASI:x.TGL_REALISASI,NOMINAL_REALISASI:num(x.PLAFON),NOMOR_REKENING:String(x.NOMOR_REKENING??'').trim(),NAMA_DEBITUR:String(x.NAMA_DEBITUR??'').trim(),CIFNO:String(x.CIFNO??'').trim(),NEXT_PMT_DATE:x.NEXT_PMT_DATE,PLAFON:num(x.PLAFON),BALANCE:num(x['BALANCE DALAM IDR']??x.BALANCE),TUNGGAKAN_POKOK:num(x['TUNGGAKAN POKOK']),TUNGGAKAN_BUNGA:num(x['TUNGGAKAN BUNGA']),TUNGGAKAN_PINALTI:num(x['TUNGGAKAN PINALTI']),PN_PENGELOLA:String(x['PN PENGELOLA SINGLEPN']||x['PN PENGELOLA 1']||x['PN PENGELOLA']||'').trim(),PN_PEMRAKARSA:String(x['PN PEMRAKARSA']||'').trim(),KOLEKTIBILITAS_MACET:num(x['KOLEKTIBILITAS MACET']),KOLEKTIBILITAS_LANCAR:num(x['KOLEKTIBILITAS LANCAR']),KOLEKTIBILITAS_DPK:num(x['KOLEKTIBILITAS DPK']),KOLEKTIBILITAS_KURANG_LANCAR:num(x['KOLEKTIBILITAS KURANG LANCAR']),KOLEKTIBILITAS_DIRAGUKAN:num(x['KOLEKTIBILITAS DIRAGUKAN']),TGL_MENUNGGAK:x.TGL_MENUNGGAK,UNIT:String(x.UKER||x.UNIT||'').trim(),KOL_ADK:x.KOL_ADK||'',DESCRIPTION:String(x.DESCRIPTION||'').trim(),manualSteps:0}}
+function importExcel(){let f=document.getElementById('file').files[0];if(!f){alert('Pilih file Excel terlebih dahulu.');return}let rd=new FileReader();rd.onload=e=>{try{let wb=XLSX.read(e.target.result,{type:'array',cellDates:true}),ws=wb.Sheets[wb.SheetNames[0]],aoa=XLSX.utils.sheet_to_json(ws,{header:1,defval:null,raw:true}),hi=aoa.findIndex(row=>row&&row.some(v=>String(v||'').trim().toUpperCase()==='NOMOR_REKENING'));if(hi<0)throw Error('Header NOMOR_REKENING tidak ditemukan.');let hs=aoa[hi].map(v=>String(v??'').trim()),idx=hs.findIndex(h=>h.toUpperCase()==='NOMOR_REKENING'),rows=aoa.slice(hi+1).filter(r=>r&&r[idx]!=null).map(r=>{let o={};hs.forEach((h,i)=>o[h]=r[i]);return normalize(o)}).filter(r=>r.NOMOR_REKENING);if(!rows.length)throw Error('Tidak ada data rekening terbaca.');let old=state.rows;state.rows=rows;state.rows.forEach(r=>r.manualSteps=0);state.lastUpload=new Date().toISOString();state.lastPeriod=String(rows[0].PERIODE||'');if(!Array.isArray(state.monthEndSnapshots))state.monthEndSnapshots=[];const periodDate=parsePeriodDate(rows[0].PERIODE);let monthlyMessage='Periode bukan akhir bulan: tidak disimpan ke dashboard bulanan.';if(isMonthEnd(periodDate)){const snap=buildMonthSnapshot(rows,periodDate);const at=state.monthEndSnapshots.findIndex(x=>x.key===snap.key);if(at>=0)state.monthEndSnapshots[at]=snap;else state.monthEndSnapshots.push(snap);monthlyMessage='Snapshot periode akhir bulan berhasil disimpan (periode yang sama akan diperbarui jika di-upload ulang).';}persist();document.getElementById('importResult').innerHTML=`<b>Berhasil membaca ${rows.length.toLocaleString('id-ID')} rekening.</b><br>Upload sebelumnya: ${old.length.toLocaleString('id-ID')} rekening. ${monthlyMessage} Histori pembayaran tidak dihapus.`;renderAll()}catch(err){document.getElementById('importResult').textContent='Gagal membaca file: '+err.message}};rd.readAsArrayBuffer(f)}
+function buildMantriPosition(rows){
+  const out={};
+  rows.forEach(r=>{
+    const name=(r.PN_PENGELOLA||'Belum ada PN Pengelola').trim();
+    if(!out[name])out[name]={dpkCount:0,dpkOs:0,nplCount:0,nplOs:0};
+    const dpk=num(r.KOLEKTIBILITAS_DPK);
+    const npl=num(r.KOLEKTIBILITAS_KURANG_LANCAR)+num(r.KOLEKTIBILITAS_DIRAGUKAN)+num(r.KOLEKTIBILITAS_MACET);
+    if(dpk>0){out[name].dpkCount++;out[name].dpkOs+=dpk}
+    if(npl>0){out[name].nplCount++;out[name].nplOs+=npl}
+  });
+  return out;
+}
+function buildMonthSnapshot(rows,periodDate){
+  const names=['Lancar','DPK','Kurang Lancar','Diragukan','Macet'];
+  const fields=['KOLEKTIBILITAS_LANCAR','KOLEKTIBILITAS_DPK','KOLEKTIBILITAS_KURANG_LANCAR','KOLEKTIBILITAS_DIRAGUKAN','KOLEKTIBILITAS_MACET'];
+  const totals=Object.fromEntries(names.map(n=>[n,{count:0,os:0}]));
+  rows.forEach(r=>{
+    const vals=fields.map(k=>num(r[k]));
+    let dominant=-1;
+    for(let i=vals.length-1;i>=0;i--)if(vals[i]>0){dominant=i;break}
+    if(dominant>=0)totals[names[dominant]].count++;
+    vals.forEach((v,i)=>totals[names[i]].os+=v);
+  });
+  const smlCount=rows.filter(r=>num(r.KOLEKTIBILITAS_DPK)>0).length,smlOs=totals.DPK.os;
+  const nplCount=rows.filter(r=>num(r.KOLEKTIBILITAS_KURANG_LANCAR)+num(r.KOLEKTIBILITAS_DIRAGUKAN)+num(r.KOLEKTIBILITAS_MACET)>0).length;
+  const nplOs=totals['Kurang Lancar'].os+totals.Diragukan.os+totals.Macet.os;
+  const macetCount=totals.Macet.count,macetOs=totals.Macet.os;
+  const os=names.reduce((a,k)=>a+totals[k].os,0);
+  return {key:monthKey(periodDate),period:iso(periodDate),debtors:rows.length,os,smlCount,smlOs,nplCount,nplOs,macetCount,macetOs,buckets:totals,mantri:buildMantriPosition(rows)};
+}
+function renderMonthly(){
+  const list=(state.monthEndSnapshots||[]).slice().sort((a,b)=>a.key.localeCompare(b.key));
+  const latest=list[list.length-1];
+  document.getElementById('monthlyLatestCards').innerHTML=latest?[
+    ['Debitur periode terakhir',latest.debtors],
+    ['Total OS',fmt(latest.os)],
+    ['Debitur DPK (SML)',latest.smlCount],
+    ['OS DPK (SML)',fmt(latest.smlOs)],
+    ['Debitur NPL',latest.nplCount],
+    ['OS NPL',fmt(latest.nplOs)]
+  ].map(x=>`<div class="card blue"><div class="label">${x[0]}</div><div class="value">${x[1]}</div></div>`).join(''):'<div class="empty">Belum ada data periode akhir bulan.</div>';
+  document.getElementById('monthlyRows').innerHTML=list.length?list.map(x=>`<tr><td>${esc(x.key)}</td><td class="num">${x.debtors.toLocaleString('id-ID')}</td><td class="num">${fmt(x.os)}</td>${['Lancar','DPK','Kurang Lancar','Diragukan','Macet'].map(k=>`<td class="num">${x.buckets?.[k]?.count||0}</td><td class="num">${fmt(x.buckets?.[k]?.os||0)}</td>`).join('')}<td class="num">${x.smlCount.toLocaleString('id-ID')}</td><td class="num">${fmt(x.smlOs)}</td><td class="num">${x.nplCount.toLocaleString('id-ID')}</td><td class="num">${fmt(x.nplOs)}</td></tr>`).join(''):'<tr><td colspan="17" class="empty">Belum ada periode akhir bulan yang tersimpan.</td></tr>';
+  const max=Math.max(1,...list.map(x=>x.debtors));
+  document.getElementById('monthlyChart').innerHTML=list.length?list.map(x=>`<div class="barrow"><span>${esc(x.key)}</span><div class="bar"><span style="width:${x.debtors/max*100}%"></span></div><b>${x.debtors.toLocaleString('id-ID')} debitur</b></div>`).join(''):'<div class="empty">Grafik akan muncul setelah upload data akhir bulan.</div>';
+  document.getElementById('monthlyNote').textContent='SML merupakan gabungan SML 1, SML 2, dan SML 3. NPL ditampilkan terpisah. Perhitungan berdasarkan nominal lima kolom KOLEKTIBILITAS LW321. SML dihitung dari DPK; NPL dihitung dari Kurang Lancar + Diragukan + Macet. Jumlah debitur per bucket dihitung satu kali berdasarkan bucket tertinggi yang memiliki nominal.';
+}
+function exportMonthly(){exportXlsx('Rekap_Monitoring_Bulanan',(state.monthEndSnapshots||[]).slice().sort((a,b)=>a.key.localeCompare(b.key)).map(x=>{const o={'Periode':x.key,'Jumlah Debitur':x.debtors,'Total OS Kolektibilitas':x.os};['Lancar','DPK','Kurang Lancar','Diragukan','Macet'].forEach(k=>{o['Debitur '+k]=x.buckets?.[k]?.count||0;o['OS '+k]=x.buckets?.[k]?.os||0});o['Debitur SML (DPK)']=x.smlCount;o['OS SML (DPK)']=x.smlOs;o['Debitur NPL']=x.nplCount;o['OS NPL']=x.nplOs;return o}))}
+function stats(){let o={};LEVELS.forEach(s=>o[s]={count:0,os:0,arrears:0});state.rows.forEach(r=>{let s=level(r);o[s].count++;o[s].os+=r.BALANCE;o[s].arrears+=arrears(r)});return o}
+function smallRows(){return state.rows.filter(r=>{let v=r.TUNGGAKAN_POKOK+r.TUNGGAKAN_BUNGA;return v>0&&v<100000})}
+function sourceKolLabel(r){
+  const buckets=[
+    ['Lancar',num(r.KOLEKTIBILITAS_LANCAR)],
+    ['DPK',num(r.KOLEKTIBILITAS_DPK)],
+    ['Kurang Lancar',num(r.KOLEKTIBILITAS_KURANG_LANCAR)],
+    ['Diragukan',num(r.KOLEKTIBILITAS_DIRAGUKAN)],
+    ['Macet',num(r.KOLEKTIBILITAS_MACET)]
+  ];
+  const found=buckets.filter(x=>x[1]>0).map(x=>x[0]);
+  return found.length?found.join(' + '):'Tidak ada nominal pada kolom kolektibilitas';
+}
+function mismatchRows(){
+  // KTS dibaca dari kolom nominal kolektibilitas LW321, bukan hasil NEXT_PMT_DATE.
+  return state.rows.filter(r=>{
+    const hasArrears=num(r.TUNGGAKAN_POKOK)>0||num(r.TUNGGAKAN_BUNGA)>0;
+    const hasCurrentBucket=num(r.KOLEKTIBILITAS_LANCAR)>0;
+    const hasNonCurrentBucket=num(r.KOLEKTIBILITAS_DPK)>0||
+      num(r.KOLEKTIBILITAS_KURANG_LANCAR)>0||
+      num(r.KOLEKTIBILITAS_DIRAGUKAN)>0||
+      num(r.KOLEKTIBILITAS_MACET)>0;
+    return (hasCurrentBucket&&hasArrears)||(hasNonCurrentBucket&&!hasArrears);
+  });
+}
+function renderDash(){
+ let rows=state.rows,
+ dpkRows=rows.filter(r=>num(r.KOLEKTIBILITAS_DPK)>0),
+ nplRows=rows.filter(r=>num(r.KOLEKTIBILITAS_KURANG_LANCAR)+num(r.KOLEKTIBILITAS_DIRAGUKAN)+num(r.KOLEKTIBILITAS_MACET)>0),
+ osDpk=dpkRows.reduce((a,r)=>a+num(r.KOLEKTIBILITAS_DPK),0),
+ osNpl=nplRows.reduce((a,r)=>a+num(r.KOLEKTIBILITAS_KURANG_LANCAR)+num(r.KOLEKTIBILITAS_DIRAGUKAN)+num(r.KOLEKTIBILITAS_MACET),0),
+ os=rows.reduce((a,r)=>a+num(r.BALANCE),0),
+ k=[
+ ['Jumlah rekening',rows.length,'Rekening dari upload terakhir','blue'],
+ ['Total OS',fmt(os),'Total OS seluruh kolektibilitas','blue'],
+ ['Debitur DPK / SML',dpkRows.length,'Berdasarkan KOLEKTIBILITAS DPK','amber'],
+ ['OS DPK / SML',fmt(osDpk),'Total KOLEKTIBILITAS DPK','amber'],
+ ['Debitur NPL',nplRows.length,'Kurang Lancar + Diragukan + Macet','red'],
+ ['OS NPL',fmt(osNpl),'Total Kurang Lancar + Diragukan + Macet','red']
+ ];
+ document.getElementById('kpis').innerHTML=k.map(v=>`<div class="card ${v[3]}"><div class="label">${v[0]}</div><div class="value">${typeof v[1]==='number'?v[1].toLocaleString('id-ID'):v[1]}</div><div class="sub">${v[2]}</div></div>`).join('');
+ document.getElementById('periodLabel').textContent=rows.length?`Periode LW321: ${state.lastPeriod||'-'} · Upload: ${new Date(state.lastUpload).toLocaleString('id-ID')}`:'Upload file LW321 untuk memulai.';
+ const snapshots=(state.monthEndSnapshots||[]).slice().sort((a,b)=>a.key.localeCompare(b.key));
+ const parsedCurrent=parsePeriodDate(state.lastPeriod);
+ const currentKey=parsedCurrent?monthKey(parsedCurrent):(snapshots.length?snapshots[snapshots.length-1].key:'');
+ const previous=snapshots.filter(x=>x.key<currentKey).slice(-1)[0];
+ const comparison=document.getElementById('monthlyComparison');
+ const comparisonPeriod=document.getElementById('comparisonPeriod');
+ if(previous){
+   const metrics=[
+     {label:'Selisih Debitur DPK / SML',now:dpkRows.length,old:num(previous.smlCount),unit:'debitur'},
+     {label:'Selisih OS DPK / SML',now:osDpk,old:num(previous.smlOs),money:true},
+     {label:'Selisih Debitur NPL',now:nplRows.length,old:num(previous.nplCount),unit:'debitur'},
+     {label:'Selisih OS NPL',now:osNpl,old:num(previous.nplOs),money:true}
+   ];
+   comparisonPeriod.textContent=`Dibandingkan dengan posisi akhir bulan ${previous.key}. Selisih positif berarti naik dan perlu diturunkan; selisih negatif berarti sudah turun.`;
+   comparison.innerHTML=metrics.map(m=>{
+     const delta=m.now-m.old,down=delta<0,sign=delta>0?'+':'';
+     const value=m.money?fmt(Math.abs(delta)):Math.abs(delta).toLocaleString('id-ID')+' debitur';
+     const status=down?'Turun':'Belum turun';
+     const detail=delta===0?'Tidak berubah':`${down?'Turun':'Naik'} ${sign}${m.money?fmt(delta):Math.abs(delta).toLocaleString('id-ID')+(delta>0?' debitur':' debitur')}`;
+     return `<div class="card ${down?'green':'red'}"><div class="label">${m.label}</div><div class="value">${delta===0?'0':(delta>0?'+':'−')+value}</div><div class="sub">Bulan lalu: ${m.money?fmt(m.old):m.old.toLocaleString('id-ID')+' debitur'} · ${status}</div></div>`;
+   }).join('');
+ }else{
+   comparisonPeriod.textContent='Belum tersedia snapshot akhir bulan sebelumnya. Upload data akhir bulan agar perbandingan dapat dihitung.';
+   comparison.innerHTML='<div class="empty">Data pembanding belum tersedia. Perbandingan akan muncul setelah tersedia minimal satu snapshot akhir bulan sebelum periode LW321 saat ini.</div>';
+ }
+ let max=Math.max(1,dpkRows.length,nplRows.length),maxOs=Math.max(1,osDpk,osNpl);
+ document.getElementById('statusBars').innerHTML=[['DPK / SML',dpkRows.length],['NPL',nplRows.length]].map(([s,v])=>`<div class="barrow"><span>${s}</span><div class="bar"><span style="width:${v/max*100}%"></span></div><b>${v.toLocaleString('id-ID')} debitur</b></div>`).join('');
+ document.getElementById('osBars').innerHTML=[['DPK / SML',osDpk],['NPL',osNpl]].map(([s,v])=>`<div class="barrow"><span>${s}</span><div class="bar"><span style="width:${v/maxOs*100}%"></span></div><b>${fmt(v)}</b></div>`).join('');
+ let top=[...rows].sort((a,b)=>arrears(b)-arrears(a)).slice(0,5);
+ document.getElementById('alerts').innerHTML=rows.length?`<p><b>${nplRows.length}</b> debitur posisi NPL · <b>${smallRows().length}</b> rekening tunggakan kecil · <b>${mismatchRows().length}</b> kolek tidak sesuai.</p>`+top.map(r=>`<div class="barrow"><span>${esc(r.NAMA_DEBITUR)}</span><div class="bar"><span style="width:${arrears(r)/Math.max(1,arrears(top[0]))*100}%"></span></div><b>${fmt(arrears(r))}</b></div>`).join(''):'Belum ada data.';
+}
+function filteredRows(){let q=(document.getElementById('q')?.value||'').toLowerCase(),fs=document.getElementById('fstatus')?.value||'',fo=document.getElementById('fofficer')?.value||'';return state.rows.filter(r=>(!q||[r.NAMA_DEBITUR,r.NOMOR_REKENING,r.CIFNO,r.PN_PENGELOLA].join(' ').toLowerCase().includes(q))&&(!fs||level(r)===fs)&&(!fo||r.PN_PENGELOLA===fo)).sort((a,b)=>arrears(b)-arrears(a))}
+function renderAccounts(){let officers=[...new Set(state.rows.map(r=>r.PN_PENGELOLA).filter(Boolean))].sort(),sel=document.getElementById('fofficer'),old=sel.value;sel.innerHTML='<option value="">Semua petugas</option>'+officers.map(x=>`<option>${esc(x)}</option>`).join('');sel.value=officers.includes(old)?old:'';let rows=filteredRows();document.getElementById('accountRows').innerHTML=rows.length?rows.slice(0,1500).map(r=>`<tr><td><b>${esc(r.NAMA_DEBITUR)}</b><div class="small muted">${esc(r.CIFNO)}</div></td><td>${esc(r.NOMOR_REKENING)}</td><td>${esc(r.PN_PENGELOLA)}</td><td><span class="tag ${level(r).replace(' ','')}">${level(r)}</span></td><td class="num">${fmt(r.BALANCE)}</td><td class="num">${fmt(arrears(r))}</td><td class="num">${r.manualSteps||0}</td><td><button class="btn" onclick="openPay('${encodeURIComponent(r.NOMOR_REKENING)}')">＋ Catat bayar</button></td></tr>`).join(''):'<tr><td colspan="8" class="empty">Tidak ada data sesuai filter.</td></tr>'}
+function renderSmall(){let rows=smallRows(),sum=rows.reduce((a,r)=>a+r.TUNGGAKAN_POKOK+r.TUNGGAKAN_BUNGA,0);document.getElementById('smallCards').innerHTML=[['Jumlah debitur',rows.length],['Total pokok',fmt(rows.reduce((a,r)=>a+r.TUNGGAKAN_POKOK,0))],['Total bunga',fmt(rows.reduce((a,r)=>a+r.TUNGGAKAN_BUNGA,0))],['Total tunggakan kecil',fmt(sum)]].map(x=>`<div class="card blue"><div class="label">${x[0]}</div><div class="value">${x[1]}</div></div>`).join('');document.getElementById('smallRows').innerHTML=rows.length?rows.map(r=>`<tr><td>${esc(r.NAMA_DEBITUR)}</td><td>${esc(r.NOMOR_REKENING)}</td><td>${esc(r.UNIT)}</td><td>${esc(r.PN_PENGELOLA)}</td><td>${level(r)}</td><td class="num">${fmt(r.TUNGGAKAN_POKOK)}</td><td class="num">${fmt(r.TUNGGAKAN_BUNGA)}</td><td class="num"><b>${fmt(r.TUNGGAKAN_POKOK+r.TUNGGAKAN_BUNGA)}</b></td></tr>`).join(''):'<tr><td colspan="8" class="empty">Tidak ada tunggakan di bawah Rp100.000.</td></tr>'}
+function renderMismatch(){let rows=mismatchRows();document.getElementById('mismatchCards').innerHTML=[['Jumlah ketidaksesuaian',rows.length],['OS terdampak',fmt(rows.reduce((a,r)=>a+r.BALANCE,0))]].map(x=>`<div class="card red"><div class="label">${x[0]}</div><div class="value">${x[1]}</div></div>`).join('');document.getElementById('mismatchRows').innerHTML=rows.length?rows.map(r=>`<tr><td>${esc(r.NAMA_DEBITUR)}</td><td>${esc(r.NOMOR_REKENING)}</td><td>${esc(r.UNIT)}</td><td>${esc(r.PN_PENGELOLA)}</td><td>${esc(sourceKolLabel(r))}</td><td>${num(r.TUNGGAKAN_POKOK)>0||num(r.TUNGGAKAN_BUNGA)>0?'Kolom Lancar tetapi ada tunggakan pokok/bunga':'Kolom DPK/kurang lancar/diragukan/macet tetapi tidak ada tunggakan pokok/bunga'}</td><td class="num">${fmt(r.TUNGGAKAN_POKOK)}</td><td class="num">${fmt(r.TUNGGAKAN_BUNGA)}</td><td class="num">${fmt(r.BALANCE)}</td></tr>`).join(''):'<tr><td colspan="17" class="empty">Tidak ditemukan data kolek tidak sesuai.</td></tr>'}
+
+function forecastRows(){
+  // SML 3 pada LW321 (KOLEKTIBILITAS DIRAGUKAN) menjadi daftar prioritas risiko NPL periode berikutnya.
+  return state.rows.filter(r=>level(r)==='SML 3').sort((a,b)=>b.BALANCE-a.BALANCE);
+}
+function renderForecast(){
+  if(!state.followups)state.followups={};
+  let rows=forecastRows(),os=rows.reduce((a,r)=>a+r.BALANCE,0),q=(document.getElementById('fq')?.value||'').toLowerCase(),biz=document.getElementById('fbiz')?.value||'',ff=document.getElementById('ffollow')?.value||'';
+  document.getElementById('forecastCards').innerHTML=[
+    ['Calon NPL bulan berikutnya',rows.length],
+    ['Total OS calon NPL',fmt(os)],
+    ['Usaha masih berjalan',rows.filter(r=>(state.followups[r.NOMOR_REKENING]?.business||'Belum dikonfirmasi')==='Masih berjalan').length],
+    ['Belum ada tindak lanjut',rows.filter(r=>!(state.followups[r.NOMOR_REKENING]?.note||'').trim()).length]
+  ].map(x=>`<div class="card red"><div class="label">${x[0]}</div><div class="value">${x[1]}</div></div>`).join('');
+  rows=rows.filter(r=>{
+    let f=state.followups[r.NOMOR_REKENING]||{},b=f.business||'Belum dikonfirmasi';
+    return (!q||[r.NAMA_DEBITUR,r.NOMOR_REKENING,r.PN_PENGELOLA,r.UNIT].join(' ').toLowerCase().includes(q))&&(!biz||b===biz)&&(!ff||(ff==='filled'?!!(f.note||'').trim():!(f.note||'').trim()));
+  });
+  document.getElementById('forecastRows').innerHTML=rows.length?rows.map(r=>{
+    let f=state.followups[r.NOMOR_REKENING]||{};
+    return `<tr><td><b>${esc(r.NAMA_DEBITUR)}</b></td><td>${esc(r.NOMOR_REKENING)}</td><td>${esc(r.UNIT)}</td><td>${esc(r.PN_PENGELOLA)}</td><td class="num">${fmt(r.BALANCE)}</td><td class="num">${fmt(r.KOLEKTIBILITAS_DIRAGUKAN)}</td><td><select class="field" style="min-width:145px" onchange="saveFollowup('${encodeURIComponent(r.NOMOR_REKENING)}','business',this.value)"><option ${(!f.business||f.business==='Belum dikonfirmasi')?'selected':''}>Belum dikonfirmasi</option><option ${f.business==='Masih berjalan'?'selected':''}>Masih berjalan</option><option ${f.business==='Tidak berjalan'?'selected':''}>Tidak berjalan</option></select></td><td><input class="field" style="min-width:240px" maxlength="500" placeholder="Isi hasil kunjungan / rencana tindak lanjut..." value="${esc(f.note||'')}" onchange="saveFollowup('${encodeURIComponent(r.NOMOR_REKENING)}','note',this.value)"></td></tr>`;
+  }).join(''):'<tr><td colspan="8" class="empty">Tidak ada debitur SML 3 pada data LW321 terakhir, atau tidak sesuai filter.</td></tr>';
+}
+function saveFollowup(enc,key,value){
+  let acc=decodeURIComponent(enc);if(!state.followups)state.followups={};if(!state.followups[acc])state.followups[acc]={};
+  state.followups[acc][key]=value;state.followups[acc].updatedAt=new Date().toISOString();persist();renderForecast();
+}
+function exportForecast(){
+  let rows=forecastRows().map(r=>{let f=state.followups?.[r.NOMOR_REKENING]||{};return {
+    'Periode LW321':state.lastPeriod||'','Nama Debitur':r.NAMA_DEBITUR,'Nomor Rekening':r.NOMOR_REKENING,'CIF':r.CIFNO,'Unit':r.UNIT,'PN Pengelola':r.PN_PENGELOLA,'OS':r.BALANCE,'OS Kolektibilitas Diragukan (SML 3)':r.KOLEKTIBILITAS_DIRAGUKAN,'Tunggakan Pokok':r.TUNGGAKAN_POKOK,'Tunggakan Bunga':r.TUNGGAKAN_BUNGA,'Tunggakan Pinalti':r.TUNGGAKAN_PINALTI,'Status Risiko':'Prioritas tindak lanjut - potensi NPL periode berikutnya','Usaha':f.business||'Belum dikonfirmasi','Keterangan Tindak Lanjut':f.note||'','Terakhir Diupdate':f.updatedAt||''
+  }});
+  exportXlsx('Prediksi_Calon_NPL_Bulan_Berikutnya',rows);
+}
+
+function renderPayments(){let ps=[...state.payments].sort((a,b)=>b.at.localeCompare(a.at));document.getElementById('paymentRows').innerHTML=ps.length?ps.map(p=>{let ev=state.events.find(e=>e.id===p.id);return `<tr><td>${p.date}</td><td>${esc(p.name)}</td><td>${esc(p.account)}</td><td class="num">${fmt(p.os??ev?.os??0)}</td><td class="num">${fmt(p.amount)}</td><td>${p.steps}</td><td>${p.before}</td><td>${p.after}</td><td>${esc(p.officer||'')}</td><td>${esc(p.note||'')}</td></tr>`}).join(''):'<tr><td colspan="10" class="empty">Belum ada pembayaran.</td></tr>'}
+
+function dailyEvents(){let d=document.getElementById('dailyDate')?.value||iso(new Date());return state.events.filter(e=>e.date===d)}
+function renderDaily(){
+ let ev=dailyEvents(), unique=(arr)=>{let m=new Map();arr.forEach(e=>{let k=e.account||e.id;if(!m.has(k))m.set(k,e)});return [...m.values()]},
+ paidDpk=unique(ev.filter(e=>num(e.osDpk)>0)),paidNpl=unique(ev.filter(e=>num(e.osNpl)>0)),
+ back=unique(ev.filter(e=>/^SML/.test(e.before)&&e.after==='Lancar')),
+ nplToSml=unique(ev.filter(e=>e.before==='NPL'&&/^SML/.test(e.after))),
+ sum=(arr,key)=>arr.reduce((a,e)=>a+num(e[key]),0),osBack=sum(back,'os'),osNplToSml=sum(nplToSml,'os'),
+ moves={};ev.forEach(e=>{let k=e.before+' → '+e.after;moves[k]=(moves[k]||0)+1});
+ let cards=[
+ ['Pembayaran dari kolek DPK · Debitur',paidDpk.length],
+ ['OS kolek DPK saat pembayaran',fmt(sum(paidDpk,'osDpk'))],
+ ['Pembayaran dari kolek NPL · Debitur',paidNpl.length],
+ ['OS kolek NPL saat pembayaran',fmt(sum(paidNpl,'osNpl'))],
+ ['SML kembali Lancar · Debitur',back.length],
+ ['OS SML kembali Lancar',fmt(osBack)],
+ ['NPL kembali ke SML · Debitur',nplToSml.length],
+ ['OS NPL kembali ke SML',fmt(osNplToSml)],
+ ['Total pembayaran tercatat',fmt(ev.reduce((a,e)=>a+e.amount,0))]
+ ];
+ document.getElementById('dailyCards').innerHTML=cards.map((x,i)=>`<div class="card ${i>=4&&i<=7?'green':'blue'}"><div class="label">${x[0]}</div><div class="value">${x[1]}</div></div>`).join('');
+ document.getElementById('dailyMovement').innerHTML=Object.keys(moves).length?Object.entries(moves).map(([k,v])=>`<div class="barrow"><span>${k}</span><div class="bar"><span style="width:${v/Math.max(...Object.values(moves))*100}%"></span></div><b>${v} debitur</b></div>`).join(''):'Belum ada perpindahan kualitas pada tanggal ini.';
+ document.getElementById('dailyRows').innerHTML=ev.length?ev.map(e=>`<tr><td>${e.date}</td><td>${esc(e.name)}</td><td>${esc(e.account)}</td><td>${esc(e.unit)}</td><td>${esc(e.officer)}</td><td>${e.before}</td><td><span class="tag ${e.after==='Lancar'?'green':e.improved?'amber':'muted'}">${e.after}${e.after==='Lancar'?' · Kembali Lancar':''}</span></td><td class="num">${fmt(e.os)}</td><td class="num">${fmt(e.amount)}</td></tr>`).join(''):'<tr><td colspan="9" class="empty">Belum ada pembayaran tercatat pada tanggal ini.</td></tr>';
+}
+function renderReports(){let ev=state.events,back=ev.filter(e=>e.after==='Lancar'),os=back.reduce((a,e)=>a+e.os,0);document.getElementById('reportCards').innerHTML=[['Total kembali lancar',back.length],['OS kembali lancar',fmt(os)],['Total membaik',ev.filter(e=>e.improved).length],['Pembayaran tercatat',fmt(state.payments.reduce((a,p)=>a+p.amount,0))]].map(x=>`<div class="card blue"><div class="label">${x[0]}</div><div class="value">${x[1]}</div></div>`).join('');let m={};ev.forEach(e=>m[e.before+' → '+e.after]=(m[e.before+' → '+e.after]||0)+1);document.getElementById('migration').innerHTML=Object.entries(m).length?Object.entries(m).map(([k,v])=>`<p>${k}: <b>${v}</b> debitur</p>`).join(''):'Belum ada data perpindahan.'}
+
+function renderRealization(){
+ const input=document.getElementById('realMonth');
+ if(!input.value){const n=new Date();input.value=n.getFullYear()+'-'+String(n.getMonth()+1).padStart(2,'0')}
+ const [y,m]=input.value.split('-').map(Number),from=new Date(y,m-1,1),to=new Date(y,m,0);
+ const realizationRows=state.rows.filter(r=>{const d=dateVal(r.TGL_REALISASI);return d&&d>=from&&d<=to});
+ const prevDate=new Date(y,m-2,1),prevKey=monthKey(prevDate);
+ const prevSnapshot=(state.monthEndSnapshots||[]).find(s=>s.key===prevKey);
+ const previous=prevSnapshot?.mantri||null;
+ const groups={};
+ const getGroup=name=>{
+  const key=(name||'Belum ada PN Pengelola').trim();
+  if(!groups[key])groups[key]={name:key,count:0,real:0,dpkCount:0,dpkOs:0,nplCount:0,nplOs:0};
+  return groups[key];
+ };
+ realizationRows.forEach(r=>{
+  const g=getGroup(r.PN_PENGELOLA);
+  g.count++;
+  g.real+=num(r.PLAFON);
+ });
+ // Posisi berjalan per Mantri mengikuti seluruh rekening di LW321 terakhir yang diunggah.
+ state.rows.forEach(r=>{
+  const g=getGroup(r.PN_PENGELOLA);
+  const dpk=num(r.KOLEKTIBILITAS_DPK);
+  const npl=num(r.KOLEKTIBILITAS_KURANG_LANCAR)+num(r.KOLEKTIBILITAS_DIRAGUKAN)+num(r.KOLEKTIBILITAS_MACET);
+  if(dpk>0){g.dpkCount++;g.dpkOs+=dpk}
+  if(npl>0){g.nplCount++;g.nplOs+=npl}
+ });
+ // Sertakan Mantri yang hanya muncul pada snapshot bulan lalu agar penurunannya tetap terlihat.
+ if(previous)Object.keys(previous).forEach(name=>getGroup(name));
+ const deltaCell=(current,prior,available)=>{
+  if(!available)return '<span class="tag">Belum ada data</span>';
+  const d=current-(prior||0),cls=d<0?'green':d>0?'red':'';
+  const label=d<0?'Turun':d>0?'Naik':'Tetap';
+  const sign=d>0?'+':d<0?'−':'';
+  return `<span class="tag ${cls}">${sign}${fmt(Math.abs(d))} · ${label}</span>`;
+ };
+ const list=Object.values(groups).sort((a,b)=>b.real-a.real),sum=k=>list.reduce((a,x)=>a+x[k],0);
+ document.getElementById('realizationCards').innerHTML=[
+  ['Debitur realisasi bulan berjalan',sum('count')],['Total realisasi (PLAFON)',fmt(sum('real'))],
+  ['Debitur DPK / SML · Posisi LW321',sum('dpkCount')],['OS DPK / SML · Posisi LW321',fmt(sum('dpkOs'))],
+  ['Debitur NPL · Posisi LW321',sum('nplCount')],['OS NPL · Posisi LW321',fmt(sum('nplOs'))]
+ ].map((x,i)=>`<div class="card ${i>=4?'red':i>=2?'amber':'blue'}"><div class="label">${x[0]}</div><div class="value">${x[1]}</div></div>`).join('');
+ const note=document.getElementById('realizationCompareNote');
+ if(note)note.textContent=previous
+  ? `Delta posisi per Mantri membandingkan LW321 terakhir yang diunggah dengan snapshot akhir bulan ${prevKey}. Nilai negatif (hijau) berarti turun; nilai positif (merah) berarti naik.`
+  : `Snapshot posisi akhir bulan ${prevKey} belum tersedia atau belum memiliki rincian per Mantri. Upload ulang LW321 akhir bulan ${prevKey} untuk mengaktifkan perbandingan delta.`;
+ document.getElementById('realizationRows').innerHTML=list.length?list.map(g=>{
+  const p=previous?.[g.name],available=!!p;
+  const stacked=(value,delta)=>`<div style="font-weight:700">${value}</div><div style="margin-top:5px;font-size:11px;color:var(--muted)">Delta vs bulan lalu<br>${delta}</div>`;
+  return `<tr><td><b>${esc(g.name)}</b></td><td class="num">${g.count.toLocaleString('id-ID')}</td><td class="num">${fmt(g.real)}</td><td class="num">${stacked(g.dpkCount.toLocaleString('id-ID'),deltaCell(g.dpkCount,p?.dpkCount,available))}</td><td class="num">${stacked(fmt(g.dpkOs),deltaCell(g.dpkOs,p?.dpkOs,available))}</td><td class="num">${stacked(g.nplCount.toLocaleString('id-ID'),deltaCell(g.nplCount,p?.nplCount,available))}</td><td class="num">${stacked(fmt(g.nplOs),deltaCell(g.nplOs,p?.nplOs,available))}</td></tr>`;
+ }).join(''):'<tr><td colspan="7" class="empty">Belum ada data Mantri. Pastikan LW321 sudah diunggah.</td></tr>';
+}
+function exportRealization(){
+ renderRealization();
+ const month=document.getElementById('realMonth').value,[y,m]=month.split('-').map(Number),from=new Date(y,m-1,1),to=new Date(y,m,0);
+ const realizationRows=state.rows.filter(r=>{const d=dateVal(r.TGL_REALISASI);return d&&d>=from&&d<=to}),groups={};
+ const prevKey=monthKey(new Date(y,m-2,1));
+ const prevSnapshot=(state.monthEndSnapshots||[]).find(s=>s.key===prevKey),previous=prevSnapshot?.mantri||null;
+ const getGroup=n=>{
+  const key=(n||'Belum ada PN Pengelola').trim();
+  if(!groups[key])groups[key]={'Mantri':key,'Jumlah Debitur Realisasi':0,'Total Realisasi (PLAFON)':0,'Debitur DPK/SML Posisi Saat Ini':0,'OS DPK/SML Posisi Saat Ini':0,'Delta Debitur DPK':null,'Delta OS DPK':null,'Debitur NPL Posisi Saat Ini':0,'OS NPL Posisi Saat Ini':0,'Delta Debitur NPL':null,'Delta OS NPL':null};
+  return groups[key];
+ };
+ realizationRows.forEach(r=>{
+  const g=getGroup(r.PN_PENGELOLA);
+  g['Jumlah Debitur Realisasi']++;
+  g['Total Realisasi (PLAFON)']+=num(r.PLAFON);
+ });
+ state.rows.forEach(r=>{
+  const g=getGroup(r.PN_PENGELOLA),d=num(r.KOLEKTIBILITAS_DPK);
+  const n=num(r.KOLEKTIBILITAS_KURANG_LANCAR)+num(r.KOLEKTIBILITAS_DIRAGUKAN)+num(r.KOLEKTIBILITAS_MACET);
+  if(d>0){g['Debitur DPK/SML Posisi Saat Ini']++;g['OS DPK/SML Posisi Saat Ini']+=d}
+  if(n>0){g['Debitur NPL Posisi Saat Ini']++;g['OS NPL Posisi Saat Ini']+=n}
+ });
+ if(previous)Object.keys(previous).forEach(getGroup);
+ Object.values(groups).forEach(g=>{
+  const p=previous?.[g.Mantri];
+  if(p){
+   g['Delta Debitur DPK']=g['Debitur DPK/SML Posisi Saat Ini']-p.dpkCount;
+   g['Delta OS DPK']=g['OS DPK/SML Posisi Saat Ini']-p.dpkOs;
+   g['Delta Debitur NPL']=g['Debitur NPL Posisi Saat Ini']-p.nplCount;
+   g['Delta OS NPL']=g['OS NPL Posisi Saat Ini']-p.nplOs;
+  }
+ });
+ exportXlsx('Realisasi_Mantri_Delta_'+month,Object.values(groups));
+}
+function renderAll(){renderDash();renderMonthly();renderAccounts();renderSmall();renderMismatch();renderPayments();renderDaily();renderForecast();renderReports();renderRealization();document.getElementById('status').textContent=state.rows.length?`${state.rows.length.toLocaleString('id-ID')} rekening · Mode lokal`:'Belum ada data dimuat'}
+function showTab(id){document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.tab===id));document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('active',p.id===id));if(id==='daily')renderDaily();if(id==='monthly')renderMonthly();if(id==='realization')renderRealization()}
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>showTab(b.dataset.tab)));
+function openPay(enc){currentAcc=decodeURIComponent(enc);let r=state.rows.find(x=>x.NOMOR_REKENING===currentAcc);if(!r)return;document.getElementById('payCustomer').textContent=`${r.NAMA_DEBITUR} · ${r.NOMOR_REKENING} · OS ${fmt(r.BALANCE)} · ${level(r)} · Tunggakan ${fmt(arrears(r))}`;document.getElementById('payAmount').value='';document.getElementById('paySteps').value='1';document.getElementById('payDate').value=iso(new Date());document.getElementById('payModal').classList.add('show')}
+function closePay(){document.getElementById('payModal').classList.remove('show')}
+function savePayment(){let amount=num(document.getElementById('payAmount').value),steps=Number(document.getElementById('paySteps').value),date=document.getElementById('payDate').value,r=state.rows.find(x=>x.NOMOR_REKENING===currentAcc);if(!r||amount<=0||!date){alert('Nominal dan tanggal pembayaran wajib diisi.');return} let before=level(r),osBefore=num(r.BALANCE),osDpkBefore=num(r.KOLEKTIBILITAS_DPK),osNplBefore=num(r.KOLEKTIBILITAS_KURANG_LANCAR)+num(r.KOLEKTIBILITAS_DIRAGUKAN)+num(r.KOLEKTIBILITAS_MACET),due=dateVal(r.NEXT_PMT_DATE);if(due&&steps>0)r.NEXT_PMT_DATE=iso(monthAdd(due,steps));let after=level(r),p={id:Date.now()+'-'+Math.random(),account:r.NOMOR_REKENING,name:r.NAMA_DEBITUR,unit:r.UNIT,amount,steps,date,before,after,os:osBefore,osDpk:osDpkBefore,osNpl:osNplBefore,officer:'',note:'',at:new Date(date+'T12:00:00').toISOString()};state.payments.push(p);state.events.push({...p,improved:LEVELS.indexOf(after)<LEVELS.indexOf(before),returnedToCurrent:after==='Lancar'});persist();closePay();renderAll();showTab('dashboard');document.getElementById('dailyDate').value=date;renderDaily();alert('Pembayaran tersimpan. Kualitas terbaru: '+after+'. Periksa kembali tanggal jatuh tempo dan jumlah angsuran jika status belum Lancar.')}
+function exportXlsx(name,rows){if(!window.XLSX){alert('Library Excel belum termuat. Periksa koneksi internet lalu coba lagi.');return}let ws=XLSX.utils.json_to_sheet(rows),wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Data');XLSX.writeFile(wb,name+'.xlsx')}
+function exportLoan(r){return {'Nama Debitur':r.NAMA_DEBITUR,'Nomor Rekening':r.NOMOR_REKENING,'CIF':r.CIFNO,'Unit':r.UNIT,'Petugas':r.PN_PENGELOLA,'Kualitas':level(r),'OS':r.BALANCE,'Tunggakan Pokok':r.TUNGGAKAN_POKOK,'Tunggakan Bunga':r.TUNGGAKAN_BUNGA,'Tunggakan Pinalti':r.TUNGGAKAN_PINALTI,'Total Tunggakan':arrears(r)}}
+function exportSmall(){exportXlsx('Monitoring_Tunggakan_Kecil',smallRows().map(r=>({'Nama Debitur':r.NAMA_DEBITUR,'Nomor Rekening':r.NOMOR_REKENING,'Unit':r.UNIT,'Petugas':r.PN_PENGELOLA,'Kualitas':level(r),'Tunggakan Pokok':r.TUNGGAKAN_POKOK,'Tunggakan Bunga':r.TUNGGAKAN_BUNGA,'Total Pokok+Bunga':r.TUNGGAKAN_POKOK+r.TUNGGAKAN_BUNGA,'OS':r.BALANCE})))}
+function exportMismatch(){exportXlsx('KTS_Kolek_Tidak_Sesuai',mismatchRows().map(r=>({...exportLoan(r),'Kolektibilitas dari LW321':sourceKolLabel(r),'Kategori KTS':(num(r.TUNGGAKAN_POKOK)>0||num(r.TUNGGAKAN_BUNGA)>0)?'Kolom Lancar tetapi ada tunggakan pokok/bunga':'Kolom DPK/kurang lancar/diragukan/macet tetapi tidak ada tunggakan pokok/bunga'})))}
+function exportPayments(){exportXlsx('Riwayat_Pembayaran',state.payments.map(p=>({'Tanggal':p.date,'Nama':p.name,'Rekening':p.account,'Nominal':p.amount,'Jumlah Angsuran':p.steps,'Kualitas Sebelum':p.before,'Kualitas Sesudah':p.after,'Petugas':p.officer,'Catatan':p.note})))}
+function exportDaily(){let ev=dailyEvents();exportXlsx('Laporan_Harian_Pembayaran_dan_Perubahan_Kualitas_'+(document.getElementById('dailyDate').value||iso(new Date())),ev.map(e=>({'Tanggal':e.date,'Nama Debitur':e.name,'Rekening':e.account,'Unit':e.unit,'Petugas':e.officer,'Kualitas Sebelum':e.before,'Kualitas Sesudah':e.after,'Kembali Lancar':e.after==='Lancar'?'Ya':'Tidak','OS':e.os,'OS Kolek DPK':e.osDpk||0,'OS Kolek NPL':e.osNpl||0,'Nominal Pembayaran':e.amount,'Angsuran Bergeser':e.steps})))}
+function exportImprovement(){exportXlsx('Rekap_Perbaikan_Kualitas',state.events.map(e=>({'Tanggal':e.date,'Nama Debitur':e.name,'Rekening':e.account,'Unit':e.unit,'Petugas':e.officer,'Kualitas Sebelum':e.before,'Kualitas Sesudah':e.after,'OS':e.os,'Nominal Pembayaran':e.amount})))}
+function backupData(){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(state)],{type:'application/json'}));a.download='backup_bri_lqm.json';a.click();URL.revokeObjectURL(a.href)}
+function restoreData(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let x=JSON.parse(r.result);if(!Array.isArray(x.rows)||!Array.isArray(x.payments))throw Error('Format backup tidak valid');state=x;persist();renderAll();alert('Backup berhasil dipulihkan.')}catch(err){alert('Gagal memulihkan: '+err.message)}};r.readAsText(f)}
+function clearLocal(){if(confirm('Hapus seluruh data aplikasi pada browser ini? Pastikan backup sudah dibuat.')){localStorage.removeItem(STORE);state=loadState();renderAll()}}
+document.getElementById('dailyDate').value=iso(new Date());renderAll();
+</script></body></html>
